@@ -18,7 +18,7 @@
   --r:10px;
   --s0:#0f0f0f; --s1:#141414; --s2:#1c1c1c; --s3:#232323; --s4:#2a2a2a; --s5:#3a3a3a;
   --knob:#e5e5e5; --dot:rgba(255,255,255,.06); --tipbg:rgba(12,12,12,.96);
-  --font:"Ssurround"; --fs:1;
+  --font:"TmoneyRound"; --fs:1;
   --mono:var(--font),Consolas,ui-monospace,monospace;
   color-scheme:dark;
 }
@@ -420,8 +420,8 @@ main.lc .ltabs{display:none}
   <div>
     <div class="lb">폰트</div>
     <div class="fonts" id="fonts">
-      <button data-f="Ssurround" style="font-family:Ssurround">카페24 써라운드</button>
       <button data-f="TmoneyRound" style="font-family:TmoneyRound">티머니 둥근바람</button>
+      <button data-f="Ssurround" style="font-family:Ssurround">카페24 써라운드</button>
       <button data-f="Jua" style="font-family:Jua">주아</button>
       <button data-f="system" style="font-family:'Malgun Gothic',system-ui,sans-serif">시스템 기본</button>
     </div>
@@ -1413,7 +1413,7 @@ window.addEventListener("keydown",e=>{
 new ResizeObserver(()=>{ if(S.data) draw(); }).observe(stage);
 
 /* ================= SETTINGS ================= */
-const SET={theme:"dark",font:"Ssurround",custom:"",fs:100,grid:false,fileName:"",q:"mid",keys:true};
+const SET={theme:"dark",font:"TmoneyRound",custom:"",fs:100,grid:false,fileName:"",q:"mid",keys:true};
 let userFontOk=false;
 function idb(){ return new Promise((res,rej)=>{ try{ const r=indexedDB.open("pam",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);}catch(e){rej(e);} }); }
 async function kvSet(k,v){ try{ const db=await idb(); await new Promise(r=>{const t=db.transaction("kv","readwrite"); v==null?t.objectStore("kv").delete(k):t.objectStore("kv").put(v,k); t.oncomplete=r; t.onerror=r;}); }catch(e){} }
@@ -1423,15 +1423,16 @@ async function loadUserFont(buf,name){
   catch(e){ toast("폰트 파일을 읽을 수 없어요"); return false; }
 }
 $("fontFile").addEventListener("change",async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return; const buf=await f.arrayBuffer(); if(await loadUserFont(buf,f.name)){ kvSet("font",{buf,name:f.name}); toast("폰트 적용"); } });
-$("fontFileDel").addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); kvSet("font",null); userFontOk=false; SET.fileName=""; if(SET.font==="file") SET.font="Ssurround"; saveSettings(); applySettings(); });
+$("fontFileDel").addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); kvSet("font",null); userFontOk=false; SET.fileName=""; if(SET.font==="file") SET.font="TmoneyRound"; saveSettings(); applySettings(); });
 $("fontFileBox").addEventListener("click",e=>{ if(e.target.closest("#fontFileDel")) return; if(userFontOk&&SET.font!=="file"&&!e.target.closest("input")){ e.preventDefault(); SET.font="file"; SET.custom=""; saveSettings(); applySettings(); } });
 kvGet("font").then(v=>{ if(v&&v.buf){ const keep=SET.font; loadUserFont(v.buf,v.name).then(ok=>{ if(ok&&keep!=="file"){ SET.font=keep; saveSettings(); applySettings(); } }); } });
 try{ Object.assign(SET,JSON.parse(localStorage.getItem("pam.settings")||"{}")); }catch(e){}
+if(!SET.fontV){ if(SET.font==="Ssurround") SET.font="TmoneyRound"; SET.fontV=2; }
 function saveSettings(){ SET.grid=S.grid; try{localStorage.setItem("pam.settings",JSON.stringify(SET));}catch(e){} }
 function applySettings(){
   document.documentElement.dataset.theme=SET.theme==="dark"?"":SET.theme;
   if(SET.theme==="dark") delete document.documentElement.dataset.theme;
-  if(SET.font==="file"&&!userFontOk) SET.font="Ssurround";
+  if(SET.font==="file"&&!userFontOk) SET.font="TmoneyRound";
   const fam = SET.custom.trim() ? `"${SET.custom.trim().replace(/"/g,"")}"` : SET.font==="system" ? `"Malgun Gothic"` : SET.font==="file" ? `"UserFont"` : `"${SET.font}"`;
   $("fontFileBox").classList.toggle("on",!SET.custom.trim()&&SET.font==="file");
   $("fontFileName").textContent=userFontOk&&SET.fileName?SET.fileName:"폰트 파일 넣기 (TTF · OTF · WOFF)";
