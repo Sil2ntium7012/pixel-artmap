@@ -312,6 +312,30 @@ body.over-any .stage::after{content:"";position:absolute;inset:10px;border:2px d
 .fonts button.on{border-color:var(--acc);background:var(--accbg)}
 .txtin{width:100%;border:1px solid var(--line2);border-radius:9px;background:var(--s0);color:var(--text);padding:8px 10px;font:inherit;outline:none;margin-top:6px}
 .txtin:focus{border-color:var(--acc)}
+.byme{border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:calc(13.5px*var(--fs));padding:4px 8px;border-radius:7px}
+.byme:hover{color:var(--text);background:var(--s3)}
+#about{position:fixed;top:58px;left:120px;width:320px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.35);z-index:80;padding:20px;display:flex;flex-direction:column;gap:14px}
+#about .who{display:flex;align-items:center;gap:12px}
+#about .who svg{width:44px;height:44px;flex:none}
+#about .who b{font-size:calc(19px*var(--fs));font-weight:400;display:block}
+#about .who small{color:var(--mute);font-size:calc(13px*var(--fs))}
+.dc{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:11px;padding:10px 12px}
+.dc .ic{width:34px;height:34px;border-radius:9px;background:#5865F2;display:grid;place-items:center;flex:none}
+.dc .ic svg{width:20px;height:20px}
+.dc .t{flex:1;min-width:0}
+.dc .t small{display:block;color:var(--mute);font-size:calc(12.5px*var(--fs))}
+.dc .t span{font-size:calc(15.5px*var(--fs))}
+.credit{font-size:calc(13px*var(--fs));color:var(--mute);text-align:center;padding-top:4px;border-top:1px solid var(--line);margin-top:-4px}
+.credit b{color:var(--dim);font-weight:400}
+.qgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qcard{border:1.5px solid var(--line2);border-radius:13px;background:transparent;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:stretch;color:var(--text);text-align:left}
+.qcard:hover{border-color:var(--s5)}
+.qcard.on{border-color:var(--acc);background:var(--accbg)}
+.qcard b{font-weight:400;font-size:calc(16px*var(--fs))}
+.qcard span{color:var(--mute);font-size:calc(12.5px*var(--fs))}
+.qprev{width:100%;max-height:130px;border-radius:8px;background:#000 center/contain no-repeat;image-rendering:pixelated}
+#modal .box{width:min(760px,100%)}
+#modal h3{font-weight:400;font-size:calc(19px*var(--fs))}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;z-index:70;padding:20px}
 #modal .box{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:18px;max-width:min(760px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
@@ -331,6 +355,7 @@ body.over-any .stage::after{content:"";position:absolute;inset:10px;border:2px d
 <header>
   <svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><rect x=".5" y=".5" width="29" height="29" rx="8" style="fill:var(--s2);stroke:var(--line2)"/><g transform="translate(7 7)"><rect x="0" y="0" width="4.6" height="4.6" rx="1" fill="#3ecf8e"/><rect x="5.7" y="0" width="4.6" height="4.6" rx="1" fill="#3ecf8e" opacity=".55"/><rect x="11.4" y="0" width="4.6" height="4.6" rx="1" fill="#3ecf8e" opacity=".25"/><rect x="0" y="5.7" width="4.6" height="4.6" rx="1" fill="#3ecf8e" opacity=".55"/><rect x="5.7" y="5.7" width="4.6" height="4.6" rx="1" fill="#3ecf8e"/><rect x="11.4" y="5.7" width="4.6" height="4.6" rx="1" fill="#3ecf8e" opacity=".55"/><rect x="0" y="11.4" width="4.6" height="4.6" rx="1" fill="#3ecf8e" opacity=".25"/><rect x="5.7" y="11.4" width="4.6" height="4.6" rx="1" fill="#3ecf8e" opacity=".55"/><rect x="11.4" y="11.4" width="4.6" height="4.6" rx="1" style="fill:var(--text)"/></g></svg>
   <h1>픽셀 아트맵<span class="tag">244색</span></h1>
+  <button class="byme" id="btnAbout">by 망고</button>
   <div class="hspace"></div>
   <button class="btn sm" id="btnLoadProj">프로젝트 열기</button>
   <button class="btn sm" id="btnSaveProj" disabled>프로젝트 저장</button>
@@ -339,6 +364,10 @@ body.over-any .stage::after{content:"";position:absolute;inset:10px;border:2px d
   <input type="file" id="projFile" accept=".json,application/json" class="hidden">
 </header>
 
+<div id="about" class="hidden">
+  <div class="who"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x=".5" y=".5" width="29" height="29" rx="8" style="fill:var(--s2);stroke:var(--line2)"/><g transform="translate(7 7)"><rect x="0" y="0" width="4.6" height="4.6" rx="1" fill="#3ecf8e"/><rect x="5.7" y="0" width="4.6" height="4.6" rx="1" fill="#3ecf8e" opacity=".55"/><rect x="11.4" y="0" width="4.6" height="4.6" rx="1" fill="#3ecf8e" opacity=".25"/><rect x="0" y="5.7" width="4.6" height="4.6" rx="1" fill="#3ecf8e" opacity=".55"/><rect x="5.7" y="5.7" width="4.6" height="4.6" rx="1" fill="#3ecf8e"/><rect x="11.4" y="5.7" width="4.6" height="4.6" rx="1" fill="#3ecf8e" opacity=".55"/><rect x="0" y="11.4" width="4.6" height="4.6" rx="1" fill="#3ecf8e" opacity=".25"/><rect x="5.7" y="11.4" width="4.6" height="4.6" rx="1" fill="#3ecf8e" opacity=".55"/><rect x="11.4" y="11.4" width="4.6" height="4.6" rx="1" style="fill:var(--text)"/></g></svg><div><b>제작 망고</b><small>픽셀 아트맵</small></div></div>
+  <div class="dc"><div class="ic"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.5 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 0 13.6.3 18.1A19.9 19.9 0 0 0 6.3 21l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a12.9 12.9 0 0 1-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.8-3.8-13.6zM8.5 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg></div><div class="t"><small>문의 · 디스코드 친구 추가</small><span>sil2ntium7012</span></div><button class="btn sm primary" id="btnDc">복사</button></div>
+</div>
 <div id="settings" class="hidden">
   <h3>설정</h3>
   <div>
@@ -364,6 +393,7 @@ body.over-any .stage::after{content:"";position:absolute;inset:10px;border:2px d
     <div class="lb"><span>글자 크기</span><output id="oFs">100%</output></div>
     <input type="range" id="rFs" min="80" max="130" step="5" value="100">
   </div>
+  <div class="credit">제작 <b>망고</b> · 문의 디스코드 <b>sil2ntium7012</b></div>
 </div>
 
 <main>
@@ -394,7 +424,7 @@ body.over-any .stage::after{content:"";position:absolute;inset:10px;border:2px d
         <div class="t" id="sizeTxt"></div>
       </div>
       <div class="quick">
-        <button class="btn sm" id="btnRatio">추천 크기</button>
+        <button class="btn sm" id="btnRatio">퀄리티 다시 고르기</button>
       </div>
     </div>
 
@@ -722,7 +752,7 @@ document.querySelectorAll("[data-step]").forEach(b=>b.addEventListener("click",(
 function onSizeChange(){ updateSizeInfo(); scheduleConvert(true); }
 $("btnRatio").addEventListener("click",()=>{
   if(!S.img){toast("먼저 사진을 올려주세요");return;}
-  const [w,h]=recSize(S.img); $("inW").value=w; $("inH").value=h; onSizeChange();
+  pickQuality(S.img,1).then(q=>{ if(!q) return; const [w,h]=recSize(S.img); $("inW").value=w; $("inH").value=h; onSizeChange(); });
 });
 
 /* options */
@@ -747,15 +777,33 @@ window.addEventListener("drop",e=>{e.preventDefault();dragN=0;document.body.clas
   const f=[...(e.dataTransfer?.files||[])].filter(f=>f.type.startsWith("image/")); if(f.length) loadFiles(f);});
 window.addEventListener("paste",e=>{const f=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith("image/")).map(i=>i.getAsFile()); if(f.length) loadFiles(f);});
 function readImg(f){return new Promise(res=>{const url=URL.createObjectURL(f);const img=new Image();img.onload=()=>res({img,name:(f.name||"이미지").replace(/\.[^.]+$/,"")});img.onerror=()=>res(null);img.src=url;});}
-function recSize(img){
+const QUAL=[{k:"low",n:"가볍게",big:3},{k:"mid",n:"보통",big:6},{k:"high",n:"선명하게",big:10},{k:"max",n:"최고",big:16}];
+function recSize(img,big){
+  if(big==null){ const q=QUAL.find(q=>q.k===(SET.q||"mid"))||QUAL[1]; big=q.big; }
   const L=Math.max(img.width,img.height), r=Math.min(img.width,img.height)/L;
-  const big=Math.max(4,Math.min(10,Math.round(L/96)));
   const small=Math.max(1,Math.round(big*r));
   return img.width>=img.height?[big,small]:[small,big];
+}
+function thumbOf(img,max){ const c=document.createElement("canvas"), z=Math.min(1,max/Math.max(img.width,img.height)); c.width=Math.max(1,Math.round(img.width*z)); c.height=Math.max(1,Math.round(img.height*z)); c.getContext("2d").drawImage(img,0,0,c.width,c.height); return c.toDataURL("image/jpeg",.8); }
+function pickQuality(img,count){
+  return new Promise(res=>{
+    const cur=SET.q||"mid";
+    $("modalBox").innerHTML=`<h3>퀄리티 고르기${count>1?` <span style="color:var(--mute);font-size:.8em">· ${count}장에 같이 적용</span>`:""}</h3>
+      <div class="qgrid">${QUAL.map(q=>{const [w,h]=recSize(img,q.big);return `<button class="qcard${q.k===cur?" on":""}" data-q="${q.k}"><div class="qprev" data-big="${q.big}"></div><b>${q.n}</b><span>${w}x${h}장 · ${w*32}x${h*32}</span></button>`;}).join("")}</div>
+      <div class="row"><button class="btn sm" id="qCancel">취소</button><button class="btn sm primary" id="qOk">이걸로 변환</button></div>`;
+    $("modal").classList.remove("hidden");
+    // 미리보기: 각 퀄리티로 대략 픽셀화 (색 변환 없이 해상도만)
+    document.querySelectorAll(".qprev").forEach(el=>{ const [w,h]=recSize(img,+el.dataset.big), c=document.createElement("canvas"); c.width=w*32; c.height=h*32; const x=c.getContext("2d"); x.imageSmoothingQuality="high"; x.drawImage(img,0,0,c.width,c.height); el.style.backgroundImage=`url(${c.toDataURL()})`; el.style.aspectRatio=`${w}/${h}`; });
+    let sel=cur;
+    $("modalBox").querySelectorAll(".qcard").forEach(b=>{ b.onclick=()=>{ sel=b.dataset.q; $("modalBox").querySelectorAll(".qcard").forEach(x=>x.classList.toggle("on",x===b)); }; b.ondblclick=()=>done(b.dataset.q); });
+    const done=q=>{ $("modal").classList.add("hidden"); if(q){ SET.q=q; saveSettings(); } res(q); };
+    $("qOk").onclick=()=>done(sel); $("qCancel").onclick=()=>done(null);
+  });
 }
 async function loadFiles(files){
   const list=(await Promise.all(files.map(readImg))).filter(Boolean);
   if(!list.length){toast("이미지를 읽을 수 없어요");return;}
+  const q=await pickQuality(list[0].img,list.length); if(!q) return;
   const first=docs.length;
   for(const it of list){
     newDoc({img:it.img,imgName:it.name});
@@ -1225,7 +1273,7 @@ window.addEventListener("keydown",e=>{
 new ResizeObserver(()=>{ if(S.data) draw(); }).observe(stage);
 
 /* ================= SETTINGS ================= */
-const SET={theme:"dark",font:"Ssurround",custom:"",fs:100,grid:false,fileName:""};
+const SET={theme:"dark",font:"Ssurround",custom:"",fs:100,grid:false,fileName:"",q:"mid"};
 let userFontOk=false;
 function idb(){ return new Promise((res,rej)=>{ try{ const r=indexedDB.open("pam",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);}catch(e){rej(e);} }); }
 async function kvSet(k,v){ try{ const db=await idb(); await new Promise(r=>{const t=db.transaction("kv","readwrite"); v==null?t.objectStore("kv").delete(k):t.objectStore("kv").put(v,k); t.oncomplete=r; t.onerror=r;}); }catch(e){} }
@@ -1264,6 +1312,11 @@ $("fontIn").addEventListener("keydown",e=>e.stopPropagation());
 $("rFs").addEventListener("input",()=>{ SET.fs=+$("rFs").value; saveSettings(); applySettings(); });
 S.grid=!!SET.grid; $("tgGrid").classList.toggle("on",S.grid);
 applySettings();
+
+/* about */
+$("btnAbout").addEventListener("click",e=>{ e.stopPropagation(); $("about").classList.toggle("hidden"); });
+document.addEventListener("mousedown",e=>{ if(!$("about").classList.contains("hidden")&&!e.target.closest("#about")&&!e.target.closest("#btnAbout")) $("about").classList.add("hidden"); });
+$("btnDc").addEventListener("click",()=>{ copyText("sil2ntium7012"); toast("복사됨 · 디스코드 친구 추가에 붙여넣으세요"); });
 
 /* ================= INIT ================= */
 refreshOff(); selectColor(S.sel); updateSizeInfo(); setTabs();

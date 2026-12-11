@@ -11,4 +11,6 @@
 
 사이트: https://sil2ntium7012.github.io/pixel-artmap/
 
+제작: 망고 · 문의: 디스코드 sil2ntium7012
+
 글꼴 내장: 카페24 써라운드(Cafe24), 티머니 둥근바람(Tmoney), 주아(SIL Open Font License 1.1, OFL-Jua.txt) — 각 제작사의 무료 배포 라이선스를 따릅니다.
