@@ -533,7 +533,7 @@ main.lc .ltabs{display:none}
         <div><kbd>Ctrl Z</kbd>되돌리기</div><div><kbd>Ctrl Y</kbd>다시 실행</div>
         <div><kbd>C</kbd><kbd>B</kbd><kbd>G</kbd>도구</div><div><kbd>M</kbd>칸 수 재기</div>
         <div><kbd>H</kbd>강조 <kbd>L</kbd>격자</div><div><kbd>방향키</kbd>지도 이동</div>
-        <div><kbd>더블클릭</kbd>지도 크게</div><div><kbd>0</kbd>맞춤 <kbd>K</kbd>안내</div><div><kbd>[</kbd><kbd>]</kbd>양쪽 창 접기</div>
+        <div><kbd>더블클릭</kbd>지도 크게</div><div><kbd>0</kbd>맞춤 <kbd>K</kbd>안내</div><div><kbd>[</kbd><kbd>]</kbd>창 접기</div><div><kbd>F</kbd>화면 고정</div>
       </div>
   </aside>
 
@@ -559,6 +559,7 @@ main.lc .ltabs{display:none}
         <button class="tool" id="tgGrid" data-tip="격자 (L)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button>
         <button class="tool" id="tgHl" data-tip="선택한 색 위치 강조 (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg></button>
         <button class="tool" id="btnUndo" data-tip="실행 취소 (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button class="tool" id="tgLock" data-tip="화면 고정 (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path id="lockArc" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
         <button class="tool" id="tgKeys" data-tip="단축키 안내 (K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg></button>
         <button class="tool" id="btnRedo" data-tip="다시 실행 (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
       </div>
@@ -900,7 +901,7 @@ function switchDoc(i){ if(i===cur){renderTabs();return;} storeDoc(); loadDoc(i);
 function loadDoc(i){
   cur=i; const d=docs[i]; PK.forEach(k=>S[k]=d[k]); applyOpts(d.opts);
   $("reNotice").classList.add("hidden"); hideTip(); hover=null; hlDirty=true; S.measure=null; if(typeof F!=="undefined"&&F){ F=null; syncFloatUI(); }
-  if(S.data){ rebuildArt(); setTabs(); if(!S.cam){ S.view==="edit"?showEdit():showAll(); } else afterView(); } else showEmpty();
+  if(S.data){ rebuildArt(); setTabs(); if(!S.cam){ S.view==="edit"?showEdit(true):showAll(true); } else afterView(); } else showEmpty();
   renderTabs();
 }
 function closeDoc(i){
@@ -1014,7 +1015,7 @@ function setData(mw,mh,data,fromConvert){
   $("empty").classList.add("hidden"); $("toolbar").classList.remove("hidden"); $("status").classList.remove("hidden");
   $("tabEdit").disabled=false; $("btnSaveProj").disabled=false; $("btnExport").disabled=false; $("btnZip").disabled=false;
   hlDirty=true;
-  if(sizeChanged||!S.cam){ S.view==="edit"?showEdit():showAll(); } else afterView();
+  if(sizeChanged||!S.cam){ S.view==="edit"?showEdit(true):showAll(true); } else afterView();
   autosave();
 }
 function rebuildArt(){
@@ -1042,8 +1043,9 @@ function fitRect(x0,y0,w,h){
   let sc=Math.min(aw/w, ah/h); if(sc>=1) sc=Math.floor(sc); sc=Math.max(.2,Math.min(sc,60));
   S._fit=sc; S.cam={s:sc, x:RW+(vw-RW-w*sc)/2-x0*sc, y:RH+(vh-RH-h*sc)/2-y0*sc};
 }
-function showAll(){ if(!S.data) return; S.view="all"; setTabs(); fitRect(0,0,S.W,S.H); afterView(); }
-function showEdit(){ if(!S.data) return; S.view="edit"; setTabs(); fitRect(S.mx*MAP,S.my*MAP,MAP,MAP); afterView(); }
+function locked(){ if(SET&&SET.lock){ toastOnce("화면 고정 중 · F로 풀기"); return true; } return false; }
+function showAll(force){ if(!S.data) return; if(force!==true&&S.cam&&SET.lock&&locked()) return; S.view="all"; setTabs(); fitRect(0,0,S.W,S.H); afterView(); }
+function showEdit(force){ if(!S.data) return; if(force!==true&&S.cam&&SET.lock&&locked()) return; S.view="edit"; setTabs(); fitRect(S.mx*MAP,S.my*MAP,MAP,MAP); afterView(); }
 function afterView(){ showCanvas(); draw(); updateNav(); renderUsed(); statusIdle(); }
 function showCanvas(){
   $("empty").classList.add("hidden"); cv.classList.remove("hidden"); stage.classList.add("has"); if(typeof syncKeys==="function") syncKeys();
@@ -1162,6 +1164,7 @@ function toPix(e){
 }
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 cv.addEventListener("wheel",e=>{
+  if(SET.lock){ e.preventDefault(); locked(); return; }
   e.preventDefault();
   const r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top, c=S.cam;
   const f=Math.pow(1.0018,-e.deltaY); const ns=Math.max(.2,Math.min(80,c.s*f));
@@ -1169,6 +1172,7 @@ cv.addEventListener("wheel",e=>{
 },{passive:false});
 cv.addEventListener("mousedown",e=>{
   const p=toPix(e);
+  if(SET.lock&&(e.button===1||spaceDown||!p)){ if(!p||spaceDown||e.button===1){ e.preventDefault(); return; } }
   if(e.button===1||spaceDown||(!p&&e.button===0)){ e.preventDefault(); panning={x:e.clientX,y:e.clientY,cx:S.cam.x,cy:S.cam.y,out:!p&&e.button===0&&!spaceDown}; cv.style.cursor="grabbing"; return; }
   if(!p) return; e.preventDefault();
   if(e.button===2){ pixAction(p,"copy"); return; }
@@ -1187,7 +1191,7 @@ function pixAction(p,tool){
 }
 cv.addEventListener("dblclick",e=>{ const p=toPix(e); if(!p) return; S.mx=Math.floor(p.gx/MAP); S.my=Math.floor(p.gy/MAP); showEdit(); });
 window.addEventListener("mousemove",e=>{
-  if(pending&&!panning&&Math.hypot(e.clientX-pending.x,e.clientY-pending.y)>4){ panning={x:pending.x,y:pending.y,cx:pending.cx,cy:pending.cy}; pending=null; cv.style.cursor="grabbing"; hideTip(); }
+  if(pending&&!panning&&!SET.lock&&Math.hypot(e.clientX-pending.x,e.clientY-pending.y)>4){ panning={x:pending.x,y:pending.y,cx:pending.cx,cy:pending.cy}; pending=null; cv.style.cursor="grabbing"; hideTip(); }
   if(panning){ S.cam.x=panning.cx+e.clientX-panning.x; S.cam.y=panning.cy+e.clientY-panning.y; draw(); return; }
   lastMove=e;
   if(e.target!==cv) return;
@@ -1401,7 +1405,7 @@ window.addEventListener("keydown",e=>{
   if(c==="Digit0"&&S.data){ zoomReset(); return; }
   if(S.data){
     if(c==="KeyC") setTool("copy"); else if(c==="KeyB") setTool("paint"); else if(c==="KeyG") setTool("fill");
-    else if(c==="KeyH") toggleHl(); else if(c==="KeyL") setGrid(!S.grid); else if(c==="KeyM") setTool("measure"); else if(c==="KeyK") toggleKeys(); else if(c==="BracketLeft") togglePanel("lc"); else if(c==="BracketRight") togglePanel("rc");
+    else if(c==="KeyH") toggleHl(); else if(c==="KeyL") setGrid(!S.grid); else if(c==="KeyM") setTool("measure"); else if(c==="KeyK") toggleKeys(); else if(c==="KeyF") toggleLock(); else if(c==="BracketLeft") togglePanel("lc"); else if(c==="BracketRight") togglePanel("rc");
     else if(e.key==="ArrowLeft") gotoMap(-1); else if(e.key==="ArrowRight") gotoMap(1);
     else if(e.key==="ArrowUp") gotoMap(-S.mw); else if(e.key==="ArrowDown") gotoMap(S.mw);
     else if(e.key==="Enter"&&F){ stampFloat(); }
@@ -1572,6 +1576,11 @@ $("pbarR").addEventListener("click",e=>{ if(SET.rc||e.target.closest("#tgRight")
 syncPanels();
 
 $("homeLink").addEventListener("click",e=>{ e.preventDefault(); location.reload(); });
+
+function toggleLock(){ SET.lock=!SET.lock; saveSettings(); syncLock(); toast(SET.lock?"화면 고정":"화면 고정 풀림"); }
+function syncLock(){ $("tgLock").classList.toggle("on",!!SET.lock); $("lockArc").setAttribute("d",SET.lock?"M8 11V7a4 4 0 0 1 8 0v4":"M8 11V7a4 4 0 0 1 7.9-1"); }
+$("tgLock").addEventListener("click",toggleLock); syncLock();
+window.__pam=S;
 
 /* about */
 $("btnAbout").addEventListener("click",e=>{ e.stopPropagation(); $("about").classList.toggle("hidden"); });
