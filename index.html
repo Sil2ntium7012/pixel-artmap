@@ -1091,7 +1091,7 @@ function draw(){
     cx.strokeStyle="rgba(0,0,0,.6)"; cx.lineWidth=3; cx.stroke(); cx.strokeStyle="rgba(255,255,255,.8)"; cx.lineWidth=1.2; cx.stroke();
   }
   // 현재 지도 테두리 (여러 장일 때)
-  if(S.mw*S.mh>1){ cx.strokeStyle=cssv("--acc"); cx.lineWidth=2; cx.strokeRect(x+S.mx*MAP*s+1,y+S.my*MAP*s+1,MAP*s-2,MAP*s-2); }
+  if(S.mw*S.mh>1&&S.view==="edit"){ cx.strokeStyle=cssv("--acc"); cx.lineWidth=2; cx.strokeRect(x+S.mx*MAP*s+1,y+S.my*MAP*s+1,MAP*s-2,MAP*s-2); }
   // 마지막 클릭 픽셀
   if(S.lastPix&&S.lastPix.gx!=null){ const px=x+S.lastPix.gx*s, py=y+S.lastPix.gy*s, w=Math.max(s,3);
     cx.strokeStyle="#000"; cx.lineWidth=3; cx.strokeRect(px+1,py+1,w-2,w-2); cx.strokeStyle="#fff"; cx.lineWidth=1.5; cx.strokeRect(px+1,py+1,w-2,w-2); }
