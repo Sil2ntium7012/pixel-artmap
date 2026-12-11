@@ -9,4 +9,4 @@
 
 사이트: https://sil2ntium7012.github.io/pixel-artmap/
 
-글꼴: 나눔스퀘어라운드 (NAVER, SIL Open Font License 1.1) 내장
+글꼴: 주아체 Jua (SIL Open Font License 1.1, OFL-Jua.txt) 내장
