@@ -396,6 +396,7 @@ main.lc .ltabs{display:none}
   <button class="btn sm" id="btnLoadProj">프로젝트 열기</button>
   <button class="btn sm" id="btnSaveProj" disabled>프로젝트 저장</button>
   <button class="btn sm" id="btnExport" disabled>PNG 저장</button>
+  <button class="btn sm" id="btnZip" disabled>지도별 ZIP</button>
   <button class="gear" id="btnGear" title="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <input type="file" id="projFile" accept=".json,application/json" class="hidden">
 </header>
@@ -923,7 +924,7 @@ function showEmpty(){
   cv.classList.add("hidden"); stage.classList.remove("has"); $("empty").classList.remove("hidden");
   $("toolbar").classList.add("hidden"); $("status").classList.add("hidden");
   $("secPix").classList.add("hidden"); $("secUsed").classList.add("hidden");
-  $("btnSaveProj").disabled=true; $("btnExport").disabled=true;
+  $("btnSaveProj").disabled=true; $("btnExport").disabled=true; $("btnZip").disabled=true;
 }
 
 /* ================= CONVERT ================= */
@@ -1009,7 +1010,7 @@ function setData(mw,mh,data,fromConvert){
   if(S.mx>=mw)S.mx=mw-1; if(S.my>=mh)S.my=mh-1; if(sizeChanged){S.mx=0;S.my=0;S.lastPix=null;$("secPix").classList.add("hidden");}
   rebuildArt(); makeThumb(); renderTabs();
   $("empty").classList.add("hidden"); $("toolbar").classList.remove("hidden"); $("status").classList.remove("hidden");
-  $("tabEdit").disabled=false; $("btnSaveProj").disabled=false; $("btnExport").disabled=false;
+  $("tabEdit").disabled=false; $("btnSaveProj").disabled=false; $("btnExport").disabled=false; $("btnZip").disabled=false;
   hlDirty=true;
   if(sizeChanged||!S.cam){ S.view==="edit"?showEdit():showAll(); } else afterView();
   autosave();
@@ -1317,6 +1318,63 @@ function addDataDoc(name,mw,mh,b64,opts,id,edited){
   setData(mw,mh,d,false);
   return true;
 }
+/* ===== 지도별 격자 이미지 ZIP ===== */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function makeZip(files){ // [{name, data:Uint8Array}] 무압축
+  const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  for(const f of files){ const nm=enc.encode(f.name), crc=crc32(f.data), sz=f.data.length;
+    const h=new DataView(new ArrayBuffer(30)); h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true); h.setUint16(10,0,true); h.setUint16(12,0x21,true); h.setUint32(14,crc,true); h.setUint32(18,sz,true); h.setUint32(22,sz,true); h.setUint16(26,nm.length,true); h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nm,f.data);
+    const c=new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true); c.setUint16(12,0,true); c.setUint16(14,0x21,true); c.setUint32(16,crc,true); c.setUint32(20,sz,true); c.setUint32(24,sz,true); c.setUint16(28,nm.length,true); c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm); off+=30+nm.length+sz; }
+  const cenSize=cen.reduce((a,b)=>a+b.length,0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cenSize,true); e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:"application/zip"});
+}
+function canvasBytes(c){ return new Promise(r=>c.toBlob(b=>b.arrayBuffer().then(a=>r(new Uint8Array(a))),"image/png")); }
+function mapSheet(mx,my){
+  const C=22, M=34, T=46, W=M+MAP*C+10, H=T+MAP*C+10;
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d");
+  const fam=getComputedStyle(document.body).fontFamily;
+  x.fillStyle="#ffffff"; x.fillRect(0,0,W,H);
+  x.fillStyle="#111"; x.font=`17px ${fam}`; x.textBaseline="middle"; x.textAlign="left";
+  x.fillText(`지도 ${my*S.mw+mx+1}  ·  가로 ${mx+1}, 세로 ${my+1}`,M,15);
+  const ox=M, oy=T;
+  for(let y=0;y<MAP;y++) for(let xx=0;xx<MAP;xx++){ x.fillStyle=PAL[S.data[(my*MAP+y)*S.W+mx*MAP+xx]].hex; x.fillRect(ox+xx*C,oy+y*C,C,C); }
+  // 격자
+  x.beginPath(); for(let k=0;k<=MAP;k++){ x.moveTo(ox+k*C+.5,oy); x.lineTo(ox+k*C+.5,oy+MAP*C); x.moveTo(ox,oy+k*C+.5); x.lineTo(ox+MAP*C,oy+k*C+.5); }
+  x.strokeStyle="rgba(0,0,0,.45)"; x.lineWidth=1; x.stroke();
+  x.beginPath(); for(let k=0;k<=MAP;k+=8){ x.moveTo(ox+k*C,oy); x.lineTo(ox+k*C,oy+MAP*C); x.moveTo(ox,oy+k*C); x.lineTo(ox+MAP*C,oy+k*C); }
+  x.strokeStyle="#000"; x.lineWidth=2.5; x.stroke();
+  // 칸 번호
+  x.fillStyle="#444"; x.font=`11px ${fam}`; x.textAlign="center";
+  for(let k=0;k<MAP;k++){ x.fillText(String(k+1),ox+k*C+C/2,T-9); x.fillText(String(k+1),M/2,oy+k*C+C/2+.5); }
+  return c;
+}
+function overviewSheet(){
+  const C=Math.max(4,Math.min(12,Math.floor(1600/Math.max(S.W,S.H)))), W=S.W*C, H=S.H*C;
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d"); x.imageSmoothingEnabled=false; x.drawImage(art,0,0,W,H);
+  x.beginPath(); for(let i=0;i<=S.mw;i++){x.moveTo(i*MAP*C,0);x.lineTo(i*MAP*C,H);} for(let j=0;j<=S.mh;j++){x.moveTo(0,j*MAP*C);x.lineTo(W,j*MAP*C);}
+  x.strokeStyle="#000"; x.lineWidth=4; x.stroke(); x.strokeStyle="#fff"; x.lineWidth=1.5; x.stroke();
+  const fam=getComputedStyle(document.body).fontFamily, fs=Math.max(14,Math.round(MAP*C/6));
+  x.font=`${fs}px ${fam}`; x.textAlign="left"; x.textBaseline="top";
+  for(let my=0;my<S.mh;my++) for(let mx=0;mx<S.mw;mx++){ const t=String(my*S.mw+mx+1), w=x.measureText(t).width+fs*.6;
+    x.fillStyle="rgba(0,0,0,.75)"; x.fillRect(mx*MAP*C+6,my*MAP*C+6,w,fs*1.3); x.fillStyle="#fff"; x.fillText(t,mx*MAP*C+6+fs*.3,my*MAP*C+6+fs*.15); }
+  return c;
+}
+$("btnZip").addEventListener("click",async()=>{
+  if(!S.data) return;
+  if(EMBED){ toast("이 화면에선 다운로드가 막혀 있어요 · 사이트(github.io)에서 받아 주세요"); return; }
+  toast("ZIP 만드는 중…");
+  const files=[], pad=n=>String(n).padStart(String(S.mw*S.mh).length,"0");
+  files.push({name:"00_전체.png",data:await canvasBytes(overviewSheet())});
+  for(let my=0;my<S.mh;my++) for(let mx=0;mx<S.mw;mx++){ const n=my*S.mw+mx+1;
+    files.push({name:`지도_${pad(n)}_가로${mx+1}_세로${my+1}.png`,data:await canvasBytes(mapSheet(mx,my))}); }
+  download(makeZip(files),`${S.imgName||"pixel-art"}_지도${S.mw}x${S.mh}.zip`);
+  toast(`ZIP 저장 · 지도 ${S.mw*S.mh}장`);
+});
+
 $("btnExport").addEventListener("click",()=>{
   const scale=Math.max(1,Math.min(16,Math.floor(2048/Math.max(S.W,S.H))));
   const c=document.createElement("canvas"); c.width=S.W*scale; c.height=S.H*scale;
