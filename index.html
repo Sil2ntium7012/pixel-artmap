@@ -749,7 +749,7 @@ window.addEventListener("paste",e=>{const f=[...(e.clipboardData?.items||[])].fi
 function readImg(f){return new Promise(res=>{const url=URL.createObjectURL(f);const img=new Image();img.onload=()=>res({img,name:(f.name||"이미지").replace(/\.[^.]+$/,"")});img.onerror=()=>res(null);img.src=url;});}
 function recSize(img){
   const L=Math.max(img.width,img.height), r=Math.min(img.width,img.height)/L;
-  const big=Math.max(2,Math.min(6,Math.round(L/170)));
+  const big=Math.max(4,Math.min(10,Math.round(L/96)));
   const small=Math.max(1,Math.round(big*r));
   return img.width>=img.height?[big,small]:[small,big];
 }
