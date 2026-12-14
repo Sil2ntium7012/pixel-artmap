@@ -1100,7 +1100,7 @@ function draw(){
       if(!m(i,j+1)){cx.moveTo(X(i),Y(j+1));cx.lineTo(X(i+1),Y(j+1));}
       if(!m(i-1,j)){cx.moveTo(X(i),Y(j));cx.lineTo(X(i),Y(j+1));}
       if(!m(i+1,j)){cx.moveTo(X(i+1),Y(j));cx.lineTo(X(i+1),Y(j+1));} }
-    const t=(performance.now()%1200)/1200, a=.55+.45*Math.sin(t*Math.PI*2);
+    const t=(performance.now()%2600)/2600, a=.84+.16*Math.sin(t*Math.PI*2);
     cx.lineCap="square";
     cx.strokeStyle="rgba(0,0,0,.9)"; cx.lineWidth=s>=6?4:3; cx.stroke();
     cx.strokeStyle=`rgba(255,255,255,${a.toFixed(3)})`; cx.lineWidth=s>=6?2:1.5; cx.stroke();
@@ -1265,7 +1265,7 @@ function setGrid(v){ S.grid=v; $("tgGrid").classList.toggle("on",v); saveSetting
 $("tgGrid").addEventListener("click",()=>setGrid(!S.grid));
 $("tgHl").addEventListener("click",toggleHl);
 function toggleHl(){S.hl=!S.hl;hlDirty=true;$("tgHl").classList.toggle("on",S.hl);draw(); if(S.hl) hlLoop(); if(S.hl){ let n=0; for(let k=0;k<S.data.length;k++) if(S.data[k]===S.sel) n++; toast(`${PAL[S.sel].hex} · ${n}칸`); } }
-let hlRaf=0; function hlLoop(){ cancelAnimationFrame(hlRaf); const f=()=>{ if(!S.hl||!S.data){return;} if(!panning&&!painting) draw(); hlRaf=requestAnimationFrame(()=>setTimeout(f,50)); }; f(); }
+let hlRaf=0; function hlLoop(){ cancelAnimationFrame(hlRaf); const f=()=>{ if(!S.hl||!S.data){return;} if(!panning&&!painting) draw(); hlRaf=requestAnimationFrame(()=>setTimeout(f,80)); }; f(); }
 let edHover=null;
 /* pixel info */
 function showPixInfo(gx,gy){
