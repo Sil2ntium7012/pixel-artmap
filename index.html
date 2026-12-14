@@ -1060,7 +1060,7 @@ function resizeCv(){
 }
 function buildHl(){
   hlCv.width=S.W; hlCv.height=S.H;
-  const id=hlCx.createImageData(S.W,S.H), u=new Uint32Array(id.data.buffer), dim=(170<<24)>>>0;
+  const id=hlCx.createImageData(S.W,S.H), u=new Uint32Array(id.data.buffer), dim=(218<<24)>>>0;
   for(let k=0;k<S.data.length;k++) u[k]=S.data[k]===S.sel?0:dim;
   hlCx.putImageData(id,0,0); hlDirty=false;
 }
@@ -1089,6 +1089,23 @@ function draw(){
     if(s*8>=14){ cx.beginPath(); for(let i=Math.ceil(gx0/8)*8;i<=gx1;i+=8){ if(i%MAP===0) continue; cx.moveTo(X(i),top);cx.lineTo(X(i),bot);} for(let j=Math.ceil(gy0/8)*8;j<=gy1;j+=8){ if(j%MAP===0) continue; cx.moveTo(lef,Y(j));cx.lineTo(rig,Y(j));} cx.strokeStyle="rgba(255,255,255,.38)"; cx.lineWidth=1; cx.stroke(); }
     cx.beginPath(); for(let i=1;i<S.mw;i++){cx.moveTo(X(i*MAP),top);cx.lineTo(X(i*MAP),bot);} for(let j=1;j<S.mh;j++){cx.moveTo(lef,Y(j*MAP));cx.lineTo(rig,Y(j*MAP));}
     cx.strokeStyle="rgba(0,0,0,.6)"; cx.lineWidth=3; cx.stroke(); cx.strokeStyle="rgba(255,255,255,.8)"; cx.lineWidth=1.2; cx.stroke();
+  }
+  // 같은 색 강조: 덩어리 테두리 + 깜빡임
+  if(S.hl){
+    const sel=S.sel, D=S.data, W=S.W, H=S.H, X=i=>Math.round(x+i*s), Y=j=>Math.round(y+j*s);
+    const m=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&D[j*W+i]===sel;
+    cx.beginPath(); let cnt=0;
+    for(let j=gy0;j<gy1;j++) for(let i=gx0;i<gx1;i++){ if(!m(i,j)) continue; cnt++;
+      if(!m(i,j-1)){cx.moveTo(X(i),Y(j));cx.lineTo(X(i+1),Y(j));}
+      if(!m(i,j+1)){cx.moveTo(X(i),Y(j+1));cx.lineTo(X(i+1),Y(j+1));}
+      if(!m(i-1,j)){cx.moveTo(X(i),Y(j));cx.lineTo(X(i),Y(j+1));}
+      if(!m(i+1,j)){cx.moveTo(X(i+1),Y(j));cx.lineTo(X(i+1),Y(j+1));} }
+    const t=(performance.now()%1200)/1200, a=.55+.45*Math.sin(t*Math.PI*2);
+    cx.lineCap="square";
+    cx.strokeStyle="rgba(0,0,0,.9)"; cx.lineWidth=s>=6?4:3; cx.stroke();
+    cx.strokeStyle=`rgba(255,255,255,${a.toFixed(3)})`; cx.lineWidth=s>=6?2:1.5; cx.stroke();
+    // 아주 작게 보일 때는 점으로도 표시
+    if(s<4){ cx.fillStyle=`rgba(255,255,255,${a.toFixed(3)})`; for(let j=gy0;j<gy1;j++) for(let i=gx0;i<gx1;i++) if(m(i,j)) cx.fillRect(x+i*s-1,y+j*s-1,Math.max(s,1)+2,Math.max(s,1)+2); }
   }
   // 현재 지도 테두리 (여러 장일 때)
   if(S.mw*S.mh>1&&S.view==="edit"){ cx.strokeStyle=cssv("--acc"); cx.lineWidth=2; cx.strokeRect(x+S.mx*MAP*s+1,y+S.my*MAP*s+1,MAP*s-2,MAP*s-2); }
@@ -1247,7 +1264,8 @@ function setTool(t){ S.tool=t; document.querySelectorAll("[data-tool]").forEach(
 function setGrid(v){ S.grid=v; $("tgGrid").classList.toggle("on",v); saveSettings(); draw(); }
 $("tgGrid").addEventListener("click",()=>setGrid(!S.grid));
 $("tgHl").addEventListener("click",toggleHl);
-function toggleHl(){S.hl=!S.hl;hlDirty=true;$("tgHl").classList.toggle("on",S.hl);draw();}
+function toggleHl(){S.hl=!S.hl;hlDirty=true;$("tgHl").classList.toggle("on",S.hl);draw(); if(S.hl) hlLoop(); if(S.hl){ let n=0; for(let k=0;k<S.data.length;k++) if(S.data[k]===S.sel) n++; toast(`${PAL[S.sel].hex} · ${n}칸`); } }
+let hlRaf=0; function hlLoop(){ cancelAnimationFrame(hlRaf); const f=()=>{ if(!S.hl||!S.data){return;} if(!panning&&!painting) draw(); hlRaf=requestAnimationFrame(()=>setTimeout(f,50)); }; f(); }
 let edHover=null;
 /* pixel info */
 function showPixInfo(gx,gy){
